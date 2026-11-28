@@ -6,7 +6,7 @@ use Closure;
 
 /**
  * @phpstan-type DTOFieldDefinition object{to: string, type?: string, value?: Closure(mixed):mixed, split?: bool, keep?: bool}
- * @phpstan-type DTOMapDefinition array<string, DTOFieldDefinition>
+ * @phpstan-type DTOMapDefinition array<string, string|DTOFieldDefinition>
  */
 
 class ArrayTransformer
@@ -61,6 +61,9 @@ class ArrayTransformer
      */
     public static function getField(string $name, string $field): ?object
     {
+        if (isset(static::$maps[$name][$field]) && is_string(static::$maps[$name][$field])) {
+            return (object)['to' => static::$maps[$name][$field]];
+        }
         return static::$maps[$name][$field] ?? null;
     }
 

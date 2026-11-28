@@ -4,5 +4,5 @@
 
 ## Changelog
 
-### 0.36.0
+### 0.36.1
 Current prototype release.

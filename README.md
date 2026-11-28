@@ -56,7 +56,7 @@ php artisan vendor:publish --tag=sqf-cs
 
 ### Example dotenv values
 
-Example dotenv configuration, full list of values:
+Example dotenv configuration:
 
 ```dotenv
 SQF_CS_USE=ip,range,keypass
@@ -70,6 +70,7 @@ SQF_CS_LIMIT=60
 SQF_CS_LOG=true
 SQF_CS_CSP="default-src 'self'; script-src 'self' 'unsafe-inline'"
 SQF_CS_CSRF=true
+SQF_CS_ASSET_VERSION=1
 ```
 
 ## Middleware configuration
@@ -274,8 +275,22 @@ ArrayTransformer::define(
     name: 'transform_name',
     map: [
         'emptyName' => (object)['to' => 'nulledName'],
-        'longName' => (object)['to' => 'shortName'],
-        'fieldName' => (object)['to' => 'convertedName', 'value' => fn($value) => [$value]],
+        'longName' => 'shortName',
+        'fieldName' => (object)[
+            'to' => 'convertedName',
+            'value' => fn($value) => [$value],
+        ],
+        'dateTime' => (object)[
+            'to' => 'date',
+            'split' => true,
+            'keep' => false,
+            'value' => function($value) {
+                if (preg_match('/(?<date>\d{4}-\d{2}-\d{2})\s+(?<time>\d{2}:\d{2}:\d{2})/', $value, $matches)) {
+                    return array_filter($matches, fn($key) => !is_int($key), ARRAY_FILTER_USE_KEY);
+                }
+                return ['date' => null, 'time' => null];
+            },
+        ],
         'checkbox' => (object)['to' => 'bool', 'type' => 'bool'],
     ],
 );
@@ -288,9 +303,10 @@ $transformed = ArrayTransformer::transform(
         'longName' => 'some-value',
         'fieldName' => 'another-value',
         'checkbox' => 'checked',
+        'dateTime' => '1993-12-10 00:00:00',
         'randomName' => 'randomData',
     ],
-    fields: ['emptyName', 'longName', 'fieldName', 'checkbox'],
+    fields: ['emptyName', 'longName', 'fieldName', 'checkbox', 'dateTime'],
     with: ['additional' => 'values', 'defined' => 'somewhere-else'],
     notNull: true,
 );
@@ -300,6 +316,8 @@ $transformed = [
     'shortName' => 'some-value',
     'convertedName' => ['another-value'],
     'bool' => true,
+    'date' => '2026-10-29',
+    'time' => '23:15:00',
     'additional' => 'values',
     'defined' => 'somewhere-else',
 ];
@@ -389,8 +407,9 @@ use const SquirrelForge\Laravel\CoreSupport\CALLBACK_RUN_ALL;
 use const SquirrelForge\Laravel\CoreSupport\CALLBACK_ALL;
 
 $result = runContextCallback(
-    callback: fn(string $arg1, int $arg2): string $arg1 . '#' . $arg2,
+    callback: function(string $arg1, int $arg2): string { return $arg1 . '#' . $arg2; },
     params: ['some', 1],
     options: CALLBACK_CLOSURE,
 );
+// "some#1"
 ```
