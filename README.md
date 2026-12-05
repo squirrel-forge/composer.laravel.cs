@@ -13,22 +13,22 @@
    - [Response headers](#response-headers)
    - [Prevent request forgery](#prevent-request-forgery)
  - [Health route customization](#health-route-customization)
- - [Nested folder routing](#nested-folder-routing)
  - [Extended asset helper](#extended-asset-helper)
+ - [Nested folder routing](#nested-folder-routing)
  - [Linking the public directory](#linking-the-public-directory)
    - [Moving the public directory](#moving-the-public-directory)
  - [Storage and environment directories](#storage-and-environment-directories)
- - [Utilities and helpers](#utilities-and-helpers)
+ - [Utilities](#utilities)
    - [Data transfer Objects](#data-transfer-objects)
-   - [Helpers](#helpers)
-     - [getClientIp](#getclientip)
-     - [findDirInParentStructure](#finddirinparentstructure)
-     - [requireStorageFolderStructure](#requirestoragefolderstructure)
-     - [joinAndResolvePaths](#joinandresolvepaths)
-     - [getPackageVersion](#getpackageversion)
-     - [getHealthRouteHandler](#gethealthroutehandler)
-     - [sqfAsset](#sqfasset)
-     - [runContextCallback](#runcontextcallback)
+ - [Helpers](#helpers)
+   - [clientIp](#clientip)
+   - [findDirInParentStructure](#finddirinparentstructure)
+   - [requireStorageFolderStructure](#requirestoragefolderstructure)
+   - [joinAndResolvePaths](#joinandresolvepaths)
+   - [getPackageVersion](#getpackageversion)
+   - [getHealthRouteHandler](#gethealthroutehandler)
+   - [sqfAsset](#sqfasset)
+   - [runContextCallback](#runcontextcallback)
 
 ## Module information
 
@@ -170,7 +170,7 @@ This does not allow the use of any defined slugs/paths in laravel routing as the
 
 ```shell
 RewriteCond %{DOCUMENT_ROOT}/static/$2 -f
-RewriteRule ^(.*)js/(.*)$ static/$2 [NC,QSA,L]
+RewriteRule ^(.*)static/(.*)$ static/$2 [NC,QSA,L]
 RewriteCond %{DOCUMENT_ROOT}/favicon.ico -f
 RewriteRule ^(.*)favicon.ico$ favicon.ico [NC,QSA,L]
 RewriteCond %{DOCUMENT_ROOT}/robots.txt -f
@@ -327,7 +327,7 @@ $transformed = [
 
 A collection of abstract helpers, to provide features or solve minor issues.
 
-### getClientIp
+### clientIp
 
 Get IP of current client connection.
 
@@ -340,18 +340,6 @@ Can be configured via following env variable:
 
 ```dotenv
 SQF_CS_ENV=X-CLIENT-IP,REMOTE_ADDR
-```
-
-### findDirInParentStructure
-
-```php
-use function SquirrelForge\Laravel\CoreSupport\findDirInParentStructure;
-$path = findDirInParentStructure(
-    find: 'storage',
-    path: base_path(),
-    resolve: true,
-    limit: 4,
-);
 ```
 
 ### requireStorageFolderStructure

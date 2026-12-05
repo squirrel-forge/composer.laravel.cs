@@ -1,7 +1,7 @@
 {
     "name": "squirrel-forge/lara-cs",
     "description": "Squirrel-Forge Laravel Core Support",
-    "version": "0.36.1",
+    "version": "0.37.0",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -13,9 +13,10 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "ext-mbstring": "*",
-        "laravel/framework": ">=11.0"
+        "laravel/framework": "^13.0",
+        "league/uri": "*"
     },
     "autoload": {
         "psr-4": {
