@@ -11,7 +11,7 @@ use RuntimeException;
 use Throwable;
 
 /** @type string Package version. */
-const VERSION = '0.36.0';
+const VERSION = '0.37.0';
 
 /** @type int Context callback options. */
 const CALLBACK_RUN_CLOSURE = 1 << 0;
@@ -23,20 +23,21 @@ const CALLBACK_STRICT = 1 << 4;
 const CALLBACK_RUN_ALL = CALLBACK_RUN_CLOSURE | CALLBACK_RUN_OBJECT | CALLBACK_RUN_GLOBAL;
 const CALLBACK_ALL = CALLBACK_RUN_ALL | CALLBACK_BIND_CLOSURE | CALLBACK_STRICT;
 
-if (!function_exists(__NAMESPACE__ . '\\getClientIp')) {
+if (!function_exists(__NAMESPACE__ . '\\clientIp')) {
 
     /**
      * Get actual client ip
      * @param null|Request $request
-     * @return string|null
+     * @return string
+     * @throws \RuntimeException
      */
-    function clientIp(?Request $request = null): ?string
+    function clientIp(?Request $request = null): string
     {
         // Get ip from env values
         $names = config('sqf-cs.debug.env');
         if (isset($names) && is_array($names)) {
             foreach ($names as $name) {
-                if (isset($_SERVER[$name])) return $_SERVER[$name];
+                if (!empty($_SERVER[$name])) return $_SERVER[$name];
             }
         }
 
@@ -44,35 +45,9 @@ if (!function_exists(__NAMESPACE__ . '\\getClientIp')) {
         if (!isset($request)) $request = request();
 
         // Return request ip
-        return $request->ip();
-    }
-}
-
-if (!function_exists(__NAMESPACE__ . '\\findDirInParentStructure')) {
-
-    /**
-     * Locate directory or link inside parent structure of path
-     * @param string $find
-     * @param string $path
-     * @param boolean $resolve
-     * @param integer $limit
-     * @return null|string
-     */
-    function findDirInParentStructure(string $find, string $path, bool $resolve = true, int $limit = 4): ?string
-    {
-        $x = 0;
-        $b = basename($path);
-        while ($b != $find) {
-            $path = dirname($path);
-            $check = $path . DIRECTORY_SEPARATOR . $find;
-            if (is_dir($check) || ($resolve && is_link($check))) {
-                if (is_link($check)) return readlink($check);
-                return $check;
-            }
-            $x++;
-            if ($x > $limit) return null;
-        }
-        return $path;
+        $ip = $request->ip();
+        if (empty($ip)) throw new RuntimeException('Invalid IP address');
+        return $ip;
     }
 }
 
@@ -269,7 +244,7 @@ if (!function_exists(__NAMESPACE__ . '\\runContextCallback')) {
     /**
      * Run contextualized dynamic callback
      * @param string|array|Closure $callback
-     * @param array|null $params
+     * @param array $params
      * @param object|null $newThis
      * @param string|object $scope
      * @param int $options
@@ -277,7 +252,7 @@ if (!function_exists(__NAMESPACE__ . '\\runContextCallback')) {
      */
     function runContextCallback(
         string|array|Closure $callback,
-        ?array $params = null,
+        array $params = [],
         ?object $newThis = null,
         string|object $scope = 'static',
         int $options = CALLBACK_ALL,
