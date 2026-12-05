@@ -17,6 +17,12 @@ class ArrayTransformer
     /** @var string|null $defaultType Default type to cast when not defined for a field. */
     public static ?string $defaultType = null;
 
+    /** @var bool $replaceValues Allow multiple mappings to replace each others values by definition order. */
+    public static bool $replaceValues = false;
+
+    /** @var bool $mergeArrayValues Allow multiple array values to be merged instead of ignored or replaced when mapped to the same target. */
+    public static bool $mergeArrayValues = false;
+
     /** @var array<string, DTOMapDefinition> $maps All defined map types. */
     protected static array $maps = [];
 
@@ -128,8 +134,22 @@ class ArrayTransformer
             // Get target field name
             $to = static::toField($name, $field);
 
-            // Get and set target field value
-            $transformed[$to] = static::toValue($name, $field, $source[$field] ?? null);
+            // Get target field value
+            $value = static::toValue($name, $field, $source[$field] ?? null);
+
+            // Set target field value
+            if (isset($transformed[$to])) {
+                if (isset($value)) {
+                    // Target value and new value are already set, merge, replace or do nothing
+                    if (static::$mergeArrayValues && is_array($value) && is_array($transformed[$to])) {
+                        $transformed[$to] = array_merge($transformed[$to], $value);
+                    } else if (static::$replaceValues) {
+                        $transformed[$to] = $value;
+                    }
+                }
+            } else {
+                $transformed[$to] = $value;
+            }
 
             // Only if value is array
             if (is_array($transformed[$to])) {
