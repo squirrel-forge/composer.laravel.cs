@@ -29,7 +29,7 @@ class MovePublicDirectoryCommand extends Command
             if (in_array(mb_strtolower(trim($copyFiles)), ['everything', 'complete', 'true', 'all', 'yes', 'y', 'on', '1'])) {
                 $copyFiles = true;
             } else {
-                $copyFiles = explode(',', $copyFiles);
+                $copyFiles = preg_split('/[\s,;]+/', $copyFiles, -1, PREG_SPLIT_NO_EMPTY);
             }
         } else {
             $copyFiles = false;
@@ -60,11 +60,10 @@ class MovePublicDirectoryCommand extends Command
             return;
         }
 
-        // Copy .htaccess, index.php
-        // and link all other public files
+        // Copy or link all public files
         $this->linkOrCopyFiles($target, $copyFiles);
 
-        // Link all folders
+        // Copy or link all folders
         $this->linkOrCopyFolders($target, $copyFiles);
 
         $this->info('Public directory ' .($copyFiles ? 'copied' : 'linked') . ' to:');
@@ -166,8 +165,8 @@ class MovePublicDirectoryCommand extends Command
      */
     protected function warnPathNotEmpty(string $target): bool
     {
-        if (!empty(File::files($target, true))) {
-            $message = 'Target directory is not empty, continue anyway? (existing files and directories will be replaced!)';
+        if (!empty(File::files($target, true)) || !empty(File::directories($target))) {
+            $message = 'Target directory is not empty, continue anyway? (existing files and directories might be replaced!)';
             if (!$this->confirm($message, true)) return false;
         }
         return true;
