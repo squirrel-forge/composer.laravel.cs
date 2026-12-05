@@ -4,7 +4,6 @@ namespace SquirrelForge\Laravel\CoreSupport\Providers;
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider as Provider;
 use SquirrelForge\Laravel\CoreSupport\Console\Commands\MovePublicDirectoryCommand;
 use SquirrelForge\Laravel\CoreSupport\Http\Middleware\DynamicDebug;
@@ -22,6 +21,12 @@ class ServiceProvider extends Provider
      */
     public function register(): void
     {
+        $base_dir = dirname(__DIR__, 2);
+
+        // Default config
+        $config_src = implode(DIRECTORY_SEPARATOR, [$base_dir, 'resources', 'config', '']);
+        $this->mergeConfigFrom($config_src . 'config.php', 'sqf-cs');
+
         // Replace default request forgery middleware with extended version
         $this->app->bind(PreventRequestForgery::class, PreventRequestForgeryExtended::class);
     }
@@ -46,7 +51,7 @@ class ServiceProvider extends Provider
         if (config('sqf-cs.debug.enabled')) {
             $router->pushMiddlewareToGroup('web', 'sqf-cs-dd');
         }
-        if (!empty(config('sqf-cs.headers'))) {
+        if (config('sqf-cs.response.enabled')) {
             $router->pushMiddlewareToGroup('web', 'sqf-cs-gh');
         }
 

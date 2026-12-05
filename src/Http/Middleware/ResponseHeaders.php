@@ -18,7 +18,7 @@ class ResponseHeaders {
      */
     public function handle(Request $request, Closure $next)
     {
-        $headers = config('sqf-cs.headers');
+        $headers = config('sqf-cs.response.headers');
 
         // Skip along if no headers are defined
         if (empty($headers)) return $next($request);
@@ -29,7 +29,7 @@ class ResponseHeaders {
         // Add headers to every response
         foreach ($headers as $name => $value) {
             if ($value instanceof Closure) $value = call_user_func($value, $request, $response);
-            if (!empty($value)) $response->header($name, $value);
+            if (!empty($value) && method_exists($response, 'header')) $response->header($name, $value);
         }
         return $response;
     }

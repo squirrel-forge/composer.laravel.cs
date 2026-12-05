@@ -131,18 +131,28 @@ return [
 
     /**
      * Global response headers.
-     * These security headers are set for every response delivered by laravel.
-     * Values can be set as closures and receive two arguments: request and response objects;
-     * and may return a value, or perform all actions and return null or void.
-     * 'header-name' => function ($request, $response) { return 'value'; }
-     * 'header-name' => function ($request, $response) { $response->header('name', 'value'); }
-     * To disable the middleware set the value to false, null or an empty array.
+     * When enabled these security headers are set for every response delivered by laravel.
      */
-    'headers' => [
-        'X-Frame-Options' => 'deny',
-        'X-XSS-Protection' => '1; mode=block',
-        'X-Content-Type-Options' => 'nosniff',
-        'Content-Security-Policy' => env('SQF_CS_CSP'),
-        'X-Permitted-Cross-Domain-Policies' => 'none',
+    'response' => [
+
+        /**
+         * Register middleware.
+         * Set true, to enable the middleware.
+         */
+        'enabled' => env('SQF_CS_HEADERS', false),
+
+        /**
+         * Default headers.
+         * Values can be set as closures and receive two arguments: request and response objects;
+         * and may return a value, or perform all actions and return null or void.
+         * 'header-name' => function ($request, $response) { return 'value'; }
+         * 'header-name' => function ($request, $response) { $response->header('name', 'value'); }
+         */
+        'headers' => [
+            'X-Frame-Options' => 'deny',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => env('SQF_CS_CSP'),
+            'X-Permitted-Cross-Domain-Policies' => 'none',
+        ],
     ],
 ];
