@@ -4,6 +4,7 @@ namespace SquirrelForge\Laravel\CoreSupport\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Config;
@@ -46,20 +47,22 @@ class DynamicDebug {
      */
     public function handle(Request $request, Closure $next)
     {
-        // Only check if debug is disabled and config is available
-        if (!config('app.debug') && !empty($this->config)) {
+        // Only check if debug is disabled
+        if (!App::hasDebugModeEnabled()) {
 
             // Requires configured activators
             if (!isset($this->config['use']) || !is_array($this->config['use'])) {
                 throw new DynamicDebugInvalidActivatorsException('No valid activators defined');
             }
 
-            // Loop activators
+            // Loop activators and run available types
             foreach ($this->config['use'] as $name) {
 
-                // Run available types
-                if ($name instanceof Closure || is_string($name) && function_exists('sqfcs_activate_with_' . $name)) {
+                // Check for a global/custom/override activator
+                if ($name instanceof Closure || is_string($name) && function_exists('sqfcs_dd_activate_with_' . $name)) {
                     call_user_func($name, $request, $this);
+
+                    // Run local activator or fail
                 } else if (method_exists($this, 'activate_with_' . $name)) {
                     call_user_func([$this, 'activate_with_' . $name], $request);
                 } else {
@@ -104,11 +107,11 @@ class DynamicDebug {
      */
     public function activate(string $origin): void
     {
-        if ($this->activated) {
-            throw new DynamicDebugAlreadyActiveException( 'Already activated by: ' . $this->origin );
-        }
         if (empty($origin)) {
             throw new DynamicDebugActivatorOriginInvalidException('Failed with invalid activation origin');
+        }
+        if ($this->activated) {
+            throw new DynamicDebugAlreadyActiveException( 'Cannot activate with: ' . $origin . ' already activated by: ' . $this->origin );
         }
         $this->activated = true;
         $this->origin = $origin;
@@ -120,6 +123,7 @@ class DynamicDebug {
      * @return void
      * @throws DynamicDebugActivatorOriginInvalidException
      * @throws DynamicDebugAlreadyActiveException
+     * @throws \RuntimeException
      */
     protected function activate_with_ip(Request $request): void
     {
@@ -135,6 +139,7 @@ class DynamicDebug {
      * @return void
      * @throws DynamicDebugActivatorOriginInvalidException
      * @throws DynamicDebugAlreadyActiveException
+     * @throws \RuntimeException
      */
     protected function activate_with_range(Request $request): void
     {
@@ -159,7 +164,7 @@ class DynamicDebug {
 
         // If active get input and process
         if (!empty($key) && !empty($pass) && !empty($limit)) {
-            $input_pass = $request->get($key);
+            $input_pass = $request->input($key);
 
             // Check if we need to create a debug cookie
             // or if the timestamped encoded cookie/value pair is set and valid
