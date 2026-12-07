@@ -11,7 +11,7 @@ use RuntimeException;
 use Throwable;
 
 /** @type string Package version. */
-const VERSION = '0.37.0';
+const VERSION = '0.38.0';
 
 /** @type int Context callback options. */
 const CALLBACK_RUN_CLOSURE = 1 << 0;
@@ -162,9 +162,10 @@ if (!function_exists(__NAMESPACE__ . '\\getHealthRouteHandler')) {
         /**
          * Handle health route request
          * @param Request $request
-         * @return string|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\JsonResponse|\Illuminate\Http\Response
+         * @return mixed|string|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\JsonResponse|\Illuminate\Http\Response
          */
-        return function (Request $request) use ($template, $jsonUp, $jsonDown) {
+        return function (Request $request) use ($template, $jsonUp, $jsonDown): mixed
+        {
             $exception = null;
 
             try {
@@ -246,7 +247,7 @@ if (!function_exists(__NAMESPACE__ . '\\runContextCallback')) {
      * @param string|array|Closure $callback
      * @param array $params
      * @param object|null $newThis
-     * @param string|object $scope
+     * @param null|string|object $scope
      * @param int $options
      * @return mixed
      */
@@ -254,7 +255,7 @@ if (!function_exists(__NAMESPACE__ . '\\runContextCallback')) {
         string|array|Closure $callback,
         array $params = [],
         ?object $newThis = null,
-        string|object $scope = 'static',
+        null|string|object $scope = 'static',
         int $options = CALLBACK_ALL,
     ): mixed
     {

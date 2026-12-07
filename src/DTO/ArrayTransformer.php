@@ -3,6 +3,8 @@
 namespace SquirrelForge\Laravel\CoreSupport\DTO;
 
 use Closure;
+use SquirrelForge\Laravel\CoreSupport\Exceptions\ArrayTransformerInvalidFieldsException;
+use SquirrelForge\Laravel\CoreSupport\Exceptions\ArrayTransformerUnknownMapException;
 
 /**
  * @phpstan-type DTOFieldDefinition object{to: string, type?: string, value?: Closure(mixed):mixed, split?: bool, keep?: bool}
@@ -16,12 +18,6 @@ class ArrayTransformer
 
     /** @var string|null $defaultType Default type to cast when not defined for a field. */
     public static ?string $defaultType = null;
-
-    /** @var bool $replaceValues Allow multiple mappings to replace each others values by definition order. */
-    public static bool $replaceValues = false;
-
-    /** @var bool $mergeArrayValues Allow multiple array values to be merged instead of ignored or replaced when mapped to the same target. */
-    public static bool $mergeArrayValues = false;
 
     /** @var array<string, DTOMapDefinition> $maps All defined map types. */
     protected static array $maps = [];
@@ -112,12 +108,15 @@ class ArrayTransformer
 
     /**
      * Transform source with given name and fields.
-     * @param string $name
-     * @param array $source
-     * @param string[]|null $fields
-     * @param array|null $with
-     * @param bool $notNull
+     * @param string $name Map name.
+     * @param array $source Source data.
+     * @param string[]|null $fields Expected fields.
+     * @param array|null $with Append additional data.
+     * @param bool $notNull Remove all null values fields.
+     * @param bool $mergeArrayValues Allow multiple array values to be merged instead of ignored or replaced when mapped to the same target.
+     * @param bool $replaceValues Allow multiple mappings to replace each others values by definition order, null values are ignored.
      * @return array
+     * @throws ArrayTransformerInvalidFieldsException
      */
     public static function transform(
         string $name,
@@ -125,9 +124,15 @@ class ArrayTransformer
         ?array $fields = null,
         ?array $with = null,
         bool $notNull = false,
+        bool $mergeArrayValues = false,
+        bool $replaceValues = false,
     ): array
     {
+        if (empty($name) || empty(static::$maps[$name])) {
+            throw new ArrayTransformerUnknownMapException('Map not defined: ' . $name);
+        }
         if (!isset($fields)) $fields = static::fieldNames($name);
+        if (empty($fields)) throw new ArrayTransformerInvalidFieldsException('No fields defined for: ' . $name);
         $transformed = [];
         foreach ($fields as $field) {
 
@@ -138,21 +143,25 @@ class ArrayTransformer
             $value = static::toValue($name, $field, $source[$field] ?? null);
 
             // Set target field value
+            $was_set = false;
             if (isset($transformed[$to])) {
                 if (isset($value)) {
                     // Target value and new value are already set, merge, replace or do nothing
-                    if (static::$mergeArrayValues && is_array($value) && is_array($transformed[$to])) {
+                    if ($mergeArrayValues && is_array($value) && is_array($transformed[$to])) {
                         $transformed[$to] = array_merge($transformed[$to], $value);
-                    } else if (static::$replaceValues) {
+                        $was_set = true;
+                    } else if ($replaceValues) {
                         $transformed[$to] = $value;
+                        $was_set = true;
                     }
                 }
             } else {
                 $transformed[$to] = $value;
+                $was_set = true;
             }
 
             // Only if value is array
-            if (is_array($transformed[$to])) {
+            if ($was_set && is_array($transformed[$to])) {
                 $fieldData = static::getField($name, $field);
 
                 // Check field data for split

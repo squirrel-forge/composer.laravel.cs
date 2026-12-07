@@ -29,7 +29,7 @@ class ResponseHeaders {
         // Add headers to every response
         foreach ($headers as $name => $value) {
             if ($value instanceof Closure) $value = call_user_func($value, $request, $response);
-            if (!empty($value) && method_exists($response, 'header')) $response->header($name, $value);
+            if (!empty($value)) $response->headers->set($name, $value);
         }
         return $response;
     }

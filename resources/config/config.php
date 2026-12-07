@@ -20,9 +20,9 @@ return [
 
         /**
          * Which activators to use.
-         * Default no activators are set. Recommended are ips and ranges,
+         * Default no activators are set. Recommended are ip and range,
          * if needed a keypass GET variable based activator can be added.
-         * Custom activators can be defined as functions and must be referenced with full namespacing,
+         * Custom activators can be defined as functions and must have no namespacing,
          * or you may define the use array here in the config using a Closure value,
          * that will get called with two arguments:
          * function($request, $middleware):void { $middleware->activate('origin-name'); }
@@ -38,9 +38,9 @@ return [
          * List of environment variables to fetch client ip from.
          * Usually required when using a proxy, depending on the setup you
          * may define multiple names to check in the given order,
-         * for example 'X-CLIENT-IP,REMOTE_ADDR'
+         * for example 'HTTP_X_REAL_IP,HTTP_TRUE_CLIENT_IP,REMOTE_ADDR'
          */
-        'env' => preg_split('/[,;]+/', env('SQF_CS_ENV', ''), -1, PREG_SPLIT_NO_EMPTY),
+        'env' => preg_split('/[,;]+/', env('SQF_CS_ENV', 'HTTP_X_REAL_IP,HTTP_TRUE_CLIENT_IP,REMOTE_ADDR'), -1, PREG_SPLIT_NO_EMPTY),
 
         /**
          * Comma or semicolon separated list of ips (v4 + v6)

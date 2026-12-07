@@ -9,6 +9,9 @@ class Types implements TypesContract
 {
     use Macroable;
 
+    /** @var string $jsonEmptyDefault Default value for not null cast to json. */
+    public static string $jsonEmptyDefault = '{}';
+
     /** @var array|string[] $boolStringsTrue Strings that match a boolean true value. */
     public static array $boolStringsTrue = ['true', '1', 'on', 'yes', 'checked'];
 
@@ -23,7 +26,7 @@ class Types implements TypesContract
      */
     public static function castString(mixed $value, bool $nullable = true): ?string
     {
-        if ($nullable && empty($value)) return null;
+        if ($nullable && empty($value) && $value !== '0' && $value !== 0) return null;
         if (is_null($value)) return '';
         return (string)$value;
     }
@@ -44,9 +47,9 @@ class Types implements TypesContract
      * Cast to float value.
      * @param mixed $value
      * @param bool $nullable
-     * @return int|null
+     * @return float|null
      */
-    public static function castFloat(mixed $value, bool $nullable = true): ?int
+    public static function castFloat(mixed $value, bool $nullable = true): ?float
     {
         if ($nullable && empty($value) && $value !== '0' && $value !== 0) return null;
         if (is_string($value)) $value = trim(str_replace(',', '.', $value));
@@ -107,7 +110,7 @@ class Types implements TypesContract
         if (is_array($value) || is_object($value) && get_class($value) === 'stdClass') {
             return json_encode($value);
         }
-        return $nullable ? null : '{}';
+        return $nullable ? null : static::$jsonEmptyDefault;
     }
 
     /**

@@ -60,7 +60,7 @@ class DynamicDebug {
 
                 // Check for a global/custom/override activator
                 if ($name instanceof Closure || is_string($name) && function_exists('sqfcs_dd_activate_with_' . $name)) {
-                    call_user_func($name, $request, $this);
+                    call_user_func('sqfcs_dd_activate_with_' . $name, $request, $this);
 
                     // Run local activator or fail
                 } else if (method_exists($this, 'activate_with_' . $name)) {

@@ -22,7 +22,6 @@
    - [Data transfer Objects](#data-transfer-objects)
  - [Helpers](#helpers)
    - [clientIp](#clientip)
-   - [findDirInParentStructure](#finddirinparentstructure)
    - [requireStorageFolderStructure](#requirestoragefolderstructure)
    - [joinAndResolvePaths](#joinandresolvepaths)
    - [getPackageVersion](#getpackageversion)
@@ -70,6 +69,7 @@ SQF_CS_LIMIT=60
 SQF_CS_LOG=true
 SQF_CS_CSP="default-src 'self'; script-src 'self' 'unsafe-inline'"
 SQF_CS_CSRF=true
+SQF_CS_HEADERS=true
 SQF_CS_ASSET_VERSION=1
 ```
 
@@ -228,8 +228,6 @@ return $app;
 
 You may use the core helpers as following to set a custom storage
 and/or environment path inside the *bootstrap/app.php*.
-
-#### Laravel 11+ boostrap version
 
 *bootstrap/app.php*
 ```php
