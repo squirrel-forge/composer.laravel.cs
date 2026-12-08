@@ -3,6 +3,7 @@
 namespace SquirrelForge\Laravel\CoreSupport\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Facades\File;
 use SquirrelForge\Laravel\CoreSupport\Console\Traits\CommandHelpersTrait;
 use function SquirrelForge\Laravel\CoreSupport\joinAndResolvePaths;
@@ -19,9 +20,10 @@ class MovePublicDirectoryCommand extends Command
 
     /**
      * Execute the console command.
-     * @return void
+     * @return int
+     * @throws FileNotFoundException
      */
-    public function handle()
+    public function handle(): int
     {
         // Get copy option
         $copyFiles = $this->option('cp');
@@ -46,18 +48,18 @@ class MovePublicDirectoryCommand extends Command
         }
 
         // Get target permission option
-        $targetPermisson = $this->option('dp');
+        $targetPermission = $this->option('dp');
 
         // Require target path
-        if (!$this->requireTargetPath($target, $targetPermisson)) {
+        if (!$this->requireTargetPath($target, $targetPermission)) {
             $this->error($messageAbort);
-            return;
+            return static::FAILURE;
         }
 
         // Target path not empty
         if (!$this->warnPathNotEmpty($target)) {
             $this->error($messageAbort);
-            return;
+            return static::FAILURE;
         }
 
         // Copy or link all public files
@@ -68,6 +70,7 @@ class MovePublicDirectoryCommand extends Command
 
         $this->info('Public directory ' .($copyFiles ? 'copied' : 'linked') . ' to:');
         $this->line('  ' . $target);
+        return static::SUCCESS;
     }
 
     /**
@@ -98,6 +101,7 @@ class MovePublicDirectoryCommand extends Command
      * @param string $path
      * @param bool|array $copy
      * @return void
+     * @throws FileNotFoundException
      */
     protected function linkOrCopyFiles(string $path, bool|array $copy = false): void
     {

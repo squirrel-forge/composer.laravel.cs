@@ -117,6 +117,7 @@ class ArrayTransformer
      * @param bool $replaceValues Allow multiple mappings to replace each others values by definition order, null values are ignored.
      * @return array
      * @throws ArrayTransformerInvalidFieldsException
+     * @throws ArrayTransformerUnknownMapException
      */
     public static function transform(
         string $name,

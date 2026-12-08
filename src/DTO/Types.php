@@ -68,7 +68,7 @@ class Types implements TypesContract
             if (in_array(mb_strtolower($value), static::$boolStringsTrue)) return true;
             if (in_array(mb_strtolower($value), static::$boolStringsFalse)) return false;
         }
-        if ($nullable && empty($value) && $value !== false) return null;
+        if ($nullable && empty($value) && $value !== 0 && $value !== false) return null;
         return !empty($value);
     }
 
@@ -106,7 +106,10 @@ class Types implements TypesContract
     public static function castJson(mixed $value, bool $nullable = true): ?string
     {
         if ($nullable && empty($value)) return null;
-        if (is_string($value)) $value = [$value];
+        if (is_string($value)) {
+            if (json_validate($value)) return $value;
+            $value = [$value];
+        }
         if (is_array($value) || is_object($value) && get_class($value) === 'stdClass') {
             return json_encode($value);
         }
@@ -152,7 +155,7 @@ class Types implements TypesContract
 
             // TODO: date + carbon object
         }
-        if ($nullable && empty($value) && $value !== false) return null;
+        if ($nullable && empty($value) && $value !== '0' && $value !== 0 && $value !== false) return null;
         return $value;
     }
 

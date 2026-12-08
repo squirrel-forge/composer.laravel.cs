@@ -20,6 +20,9 @@ class ResponseHeaders {
     {
         $headers = config('sqf-cs.response.headers');
 
+        // @deprecated old value
+        if (empty($headers)) $headers = config('sqf-cs.headers');
+
         // Skip along if no headers are defined
         if (empty($headers)) return $next($request);
 

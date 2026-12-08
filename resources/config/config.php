@@ -38,9 +38,12 @@ return [
          * List of environment variables to fetch client ip from.
          * Usually required when using a proxy, depending on the setup you
          * may define multiple names to check in the given order,
-         * for example 'HTTP_X_REAL_IP,HTTP_TRUE_CLIENT_IP,REMOTE_ADDR'
+         * for example when using a loadbalancer proxy:
+         * "HTTP_X_REAL_IP,HTTP_TRUE_CLIENT_IP,REMOTE_ADDR"
+         * Only list HTTP_* names that your proxy always sets or overwrites,
+         * otherwise clients may be able to choose their own IP.
          */
-        'env' => preg_split('/[,;]+/', env('SQF_CS_ENV', 'HTTP_X_REAL_IP,HTTP_TRUE_CLIENT_IP,REMOTE_ADDR'), -1, PREG_SPLIT_NO_EMPTY),
+        'env' => preg_split('/[,;]+/', env('SQF_CS_ENV', ''), -1, PREG_SPLIT_NO_EMPTY),
 
         /**
          * Comma or semicolon separated list of ips (v4 + v6)
@@ -117,7 +120,6 @@ return [
             /**
              * Caching parameter value, should be set manually via .env file.
              * Can be any GET-parameter compatible value, typically an incrementing integer.
-             * If using string values you should urlencode the value to prevent issues.
              */
             'value' => env('SQF_CS_ASSET_VERSION'),
         ],
@@ -126,7 +128,7 @@ return [
          * Url parts to unset when using the helper with $pathOnly = true argument.
          * Refers to the parts that php native function parse_url() provides.
          */
-        'unset' => ['scheme', 'host', 'port', 'userInfo'],
+        'unset' => ['userInfo', 'port', 'host', 'scheme'],
     ],
 
     /**
@@ -146,7 +148,7 @@ return [
          * Values can be set as closures and receive two arguments: request and response objects;
          * and may return a value, or perform all actions and return null or void.
          * 'header-name' => function ($request, $response) { return 'value'; }
-         * 'header-name' => function ($request, $response) { $response->header('name', 'value'); }
+         * 'header-name' => function ($request, $response) { $response->headers->set('name', 'value'); }
          */
         'headers' => [
             'X-Frame-Options' => 'deny',

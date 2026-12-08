@@ -59,7 +59,7 @@ Example dotenv configuration:
 
 ```dotenv
 SQF_CS_USE=ip,range,keypass
-SQF_CS_ENV=X-CLIENT-IP,REMOTE_ADDR
+SQF_CS_ENV=HTTP_X_REAL_IP,HTTP_TRUE_CLIENT_IP,REMOTE_ADDR
 SQF_CS_IPS=000.000.000.000,0000:0000:0000:0000::0000:0000
 SQF_CS_RANGES=000.000.000.00/00,0000:00:0000:0:0:0:0:0/00
 SQF_CS_KEY=cxxa80quced65jg817xdxoalhhyn0blk
@@ -200,8 +200,6 @@ will have "../" replaced with the new relative path to the laravel root.
 
 If you must **move/copy** the public directory and *not link* it to another location,
 set following code in your *bootstrap/app.php* to let laravel know of the move:
-
-#### Laravel 11+ bootstrap version
 
 *bootstrap/app.php*
 ```php

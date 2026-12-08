@@ -51,7 +51,9 @@ class ServiceProvider extends Provider
         if (config('sqf-cs.debug.enabled')) {
             $router->pushMiddlewareToGroup('web', 'sqf-cs-dd');
         }
-        if (config('sqf-cs.response.enabled')) {
+        if (config('sqf-cs.response.enabled')
+            // @deprecated old value
+            || (!is_bool(config('sqf-cs.response.enabled')) && !empty(config('sqf-cs.headers')))) {
             $router->pushMiddlewareToGroup('web', 'sqf-cs-gh');
         }
 

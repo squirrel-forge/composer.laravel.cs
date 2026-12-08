@@ -3,6 +3,7 @@
 namespace SquirrelForge\Laravel\CoreSupport;
 
 use Closure;
+use Composer\InstalledVersions;
 use League\Uri\Http as HttpUri;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use RuntimeException;
 use Throwable;
 
 /** @type string Package version. */
-const VERSION = '0.38.0';
+const VERSION = '0.39.0';
 
 /** @type int Context callback options. */
 const CALLBACK_RUN_CLOSURE = 1 << 0;
@@ -63,7 +64,6 @@ if (!function_exists(__NAMESPACE__ . '\\requireStorageFolderStructure')) {
     function requireStorageFolderStructure(string $path, int $mask = 022, ?array $dirs = null): void
     {
         $path = rtrim($path, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-        if (is_dir($path . 'framework')) return;
         $dirs = $dirs ?? [
             ['app'],
             ['app', 'private'],
@@ -75,10 +75,14 @@ if (!function_exists(__NAMESPACE__ . '\\requireStorageFolderStructure')) {
             ['framework', 'views'],
             ['logs'],
         ];
-        umask($mask);
-        foreach ($dirs as $dir) {
-            $required = $path . implode(DIRECTORY_SEPARATOR, $dir);
-            if (!is_dir($required)) mkdir($required);
+        $previous = umask($mask);
+        try {
+            foreach ($dirs as $dir) {
+                $required = $path . implode(DIRECTORY_SEPARATOR, $dir);
+                if (!is_dir($required)) mkdir($required);
+            }
+        } finally {
+            umask($previous);
         }
     }
 }
@@ -86,7 +90,9 @@ if (!function_exists(__NAMESPACE__ . '\\requireStorageFolderStructure')) {
 if (!function_exists(__NAMESPACE__ . '\\joinAndResolvePaths')) {
     function joinAndResolvePaths(string ...$paths): string
     {
+        if (empty($paths)) return '';
         $joined = implode(DIRECTORY_SEPARATOR, $paths);
+        if ($joined === DIRECTORY_SEPARATOR) return DIRECTORY_SEPARATOR;
 
         // Maintain first and last separator state
         $root = $joined[0] === DIRECTORY_SEPARATOR;
@@ -98,7 +104,7 @@ if (!function_exists(__NAMESPACE__ . '\\joinAndResolvePaths')) {
             $append = true;
 
             // Empty or current path segments can be ignored
-            if (empty($segment) || $segment === '.') continue;
+            if ((empty($segment) && $segment !== '0') || $segment === '.') continue;
 
             // Parent path segments need to be resolved
             if ($segment === '..') {
@@ -140,11 +146,10 @@ if (!function_exists(__NAMESPACE__ . '\\getPackageVersion')) {
      */
     function getPackageVersion(string $name, string $vendor, ?string $root = null): ?string
     {
-        if (empty($root)) $root = dirname(__DIR__, 3);
-        $json = implode(DIRECTORY_SEPARATOR, [$root, $vendor, $name, 'composer.json']);
-        if (!file_exists($json)) return null;
-        $json = json_decode(file_get_contents($json));
-        return $json->version;
+        $package = $vendor . '/' . $name;
+        return InstalledVersions::isInstalled($package)
+            ? InstalledVersions::getPrettyVersion($package)
+            : null;
     }
 }
 
@@ -255,7 +260,7 @@ if (!function_exists(__NAMESPACE__ . '\\runContextCallback')) {
         string|array|Closure $callback,
         array $params = [],
         ?object $newThis = null,
-        null|string|object $scope = 'static',
+        null|string|object $scope = null,
         int $options = CALLBACK_ALL,
     ): mixed
     {
@@ -272,7 +277,7 @@ if (!function_exists(__NAMESPACE__ . '\\runContextCallback')) {
         ) {
             return call_user_func_array($callback, $params);
         }
-        if (($options & CALLBACK_RUN_CLOSURE) === CALLBACK_RUN_CLOSURE) {
+        if ($callback instanceof Closure && ($options & CALLBACK_RUN_CLOSURE) === CALLBACK_RUN_CLOSURE) {
             if ((isset($newThis) || isset($scope)) && ($options & CALLBACK_BIND_CLOSURE) === CALLBACK_BIND_CLOSURE) {
                 try {
                     $callback = $callback->bindTo($newThis, $scope) ?? throw new RuntimeException;

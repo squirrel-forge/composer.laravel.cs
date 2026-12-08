@@ -58,14 +58,30 @@ class DynamicDebug {
             // Loop activators and run available types
             foreach ($this->config['use'] as $name) {
 
-                // Check for a global/custom/override activator
-                if ($name instanceof Closure || is_string($name) && function_exists('sqfcs_dd_activate_with_' . $name)) {
-                    call_user_func('sqfcs_dd_activate_with_' . $name, $request, $this);
+                // Activator is a string definition
+                $failed = false;
+                if (is_string($name)) {
 
-                    // Run local activator or fail
-                } else if (method_exists($this, 'activate_with_' . $name)) {
-                    call_user_func([$this, 'activate_with_' . $name], $request);
+                    // Check for a global/custom/override activator
+                    if (function_exists('sqfcs_dd_activate_with_' . $name)) {
+                        call_user_func('sqfcs_dd_activate_with_' . $name, $request, $this);
+
+                        // Run local activator or fail
+                    } else if (method_exists($this, 'activate_with_' . $name)) {
+                        call_user_func([$this, 'activate_with_' . $name], $request);
+                    } else {
+                        $failed = true;
+                    }
+
+                    // Run closure activator or fail
+                } else if ($name instanceof Closure) {
+                    call_user_func($name, $request, $this);
                 } else {
+                    $failed = true;
+                }
+
+                // Failed activator
+                if ($failed) {
                     $info = (is_string($name) || is_numeric($name) ? '"' . $name . '"' : 'unknown') .
                         '[' . gettype($name) . ']';
                     throw new DynamicDebugUnknownActivatorException( 'Unknown activator: ' . $info );
