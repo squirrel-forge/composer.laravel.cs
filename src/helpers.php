@@ -12,7 +12,7 @@ use RuntimeException;
 use Throwable;
 
 /** @type string Package version. */
-const VERSION = '0.39.0';
+const VERSION = '0.39.1';
 
 /** @type int Context callback options. */
 const CALLBACK_RUN_CLOSURE = 1 << 0;

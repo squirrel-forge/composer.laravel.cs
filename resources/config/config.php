@@ -127,8 +127,9 @@ return [
         /**
          * Url parts to unset when using the helper with $pathOnly = true argument.
          * Refers to the parts that php native function parse_url() provides.
+         * Order matters, scheme must always be removed first refer to League\Uri\Http.
          */
-        'unset' => ['userInfo', 'port', 'host', 'scheme'],
+        'unset' => ['scheme', 'host', 'port', 'userInfo'],
     ],
 
     /**
